@@ -1,8 +1,8 @@
 const skills = [
   { icon: "⌘", title: "Programming Languages", text: "Python" },
   { icon: "⌬", title: "Web Development", text: "HTML, CSS" },
-  { icon: "◉", title: "Database", text: "" },
-  { icon: "⌁", title: "Tools & Platforms", text: "Git, GitHub, VS Code" },
+  { icon: "◉", title: "Database", text: "Supabase (used in my projects)" },
+  { icon: "⌁", title: "Tools & Platforms", text: "Git, GitHub, VS Code, Vercel" },
   { icon: "♚", title: "Other Skills", text: "Problem Solving, Teamwork, Communication" },
   { icon: "◌", title: "Currently Learning", text: "JavaScript, Django, Node.js" }
 ];
@@ -63,11 +63,12 @@ function renderProjects() {
   }
 
   grid.innerHTML = projects.map((project, index) => `
-    <article class="project-card" data-index="${index}">
+    <article class="project-card" data-index="${index}" tabindex="0" role="button" aria-label="View details for ${project.title}">
       <div class="project-image">
         <img
           src="${project.image}"
           alt="${project.title}"
+          loading="lazy"
           onerror="this.onerror=null;this.src='${project.fallback}'"
         >
       </div>
@@ -82,7 +83,21 @@ function renderProjects() {
   `).join("");
 
   grid.querySelectorAll(".project-card").forEach(card => {
-    card.addEventListener("click", () => openProjectModal(projects[card.dataset.index]));
+    const open = () => openProjectModal(projects[card.dataset.index], card);
+    card.addEventListener("click", open);
+
+    // Keyboard support: Enter opens on keydown; Space opens on keyup (like a native button)
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.repeat) {
+        e.preventDefault();
+        open();
+      } else if (e.key === " ") {
+        e.preventDefault(); // stop the page from scrolling
+      }
+    });
+    card.addEventListener("keyup", e => {
+      if (e.key === " ") open();
+    });
   });
 }
 
@@ -95,7 +110,11 @@ const modalTags = document.getElementById("modalTags");
 const modalLinks = document.getElementById("modalLinks");
 const modalClose = document.getElementById("modalClose");
 
-function openProjectModal(project) {
+let lastFocusedElement = null;
+
+function openProjectModal(project, trigger) {
+  lastFocusedElement = trigger || document.activeElement;
+
   modalImage.src = project.image;
   modalImage.alt = project.title;
   modalImage.onerror = () => {
@@ -114,11 +133,17 @@ function openProjectModal(project) {
 
   projectModal.classList.add("open");
   document.body.classList.add("modal-open");
+  modalClose.focus();
 }
 
 function closeProjectModal() {
   projectModal.classList.remove("open");
   document.body.classList.remove("modal-open");
+
+  if (lastFocusedElement) {
+    lastFocusedElement.focus();
+    lastFocusedElement = null;
+  }
 }
 
 modalClose.addEventListener("click", closeProjectModal);
@@ -126,7 +151,27 @@ projectModal.addEventListener("click", e => {
   if (e.target === projectModal) closeProjectModal();
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeProjectModal();
+  if (!projectModal.classList.contains("open")) return;
+
+  if (e.key === "Escape") {
+    closeProjectModal();
+    return;
+  }
+
+  // Keep Tab focus inside the open modal
+  if (e.key === "Tab") {
+    const focusable = projectModal.querySelectorAll("a[href], button");
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 });
 
 // ---------------- NAVIGATION ----------------
@@ -149,17 +194,36 @@ sections.forEach(section => observer.observe(section));
 const menuBtn = document.getElementById("menuBtn");
 const navLinksContainer = document.getElementById("navLinks");
 
+function setMenuOpen(isOpen) {
+  navLinksContainer.classList.toggle("open", isOpen);
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+  menuBtn.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+}
+
 menuBtn.addEventListener("click", () => {
-  navLinksContainer.classList.toggle("open");
+  setMenuOpen(!navLinksContainer.classList.contains("open"));
 });
 
-navLinks.forEach(link => link.addEventListener("click", () => {
-  navLinksContainer.classList.remove("open");
-}));
+navLinks.forEach(link => link.addEventListener("click", () => setMenuOpen(false)));
 
 // ---------------- THEME BUTTON ----------------
-document.getElementById("themeBtn").addEventListener("click", () => {
-  document.body.classList.toggle("bright");
+const themeBtn = document.getElementById("themeBtn");
+
+function readSavedTheme() {
+  try { return localStorage.getItem("theme"); } catch { return null; }
+}
+
+function applyTheme(isBright) {
+  document.body.classList.toggle("bright", isBright);
+  themeBtn.setAttribute("aria-pressed", String(isBright));
+}
+
+applyTheme(readSavedTheme() === "bright");
+
+themeBtn.addEventListener("click", () => {
+  const isBright = !document.body.classList.contains("bright");
+  applyTheme(isBright);
+  try { localStorage.setItem("theme", isBright ? "bright" : "dark"); } catch { /* storage unavailable */ }
 });
 
 // ---------------- FOOTER YEAR ----------------

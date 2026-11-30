@@ -8,17 +8,20 @@
 
   <meta name="description" content="The personal portfolio of Isuru Sithum, a Computer Science undergraduate passionate about software development, technology and problem solving.">
 
-  <meta property="og:title" content="Isuru Sithum | CSE Portfolio">
+  <meta property="og:title" content="Isuru Sithum | Portfolio">
   <meta property="og:description" content="Computer Science undergraduate passionate about building projects, learning new technologies and solving problems.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://isuru-sithum.github.io/">
-  <meta property="og:image" content="https://isuru-sithum.github.io/assets/images/portfolio-preview.png">
+  <meta property="og:url" content="https://isuru-sithum.github.io/portfolio/">
+  <meta property="og:image" content="https://isuru-sithum.github.io/portfolio/assets/images/portfolio-preview.png">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Isuru Sithum | CSE Portfolio">
+  <meta name="twitter:title" content="Isuru Sithum | Portfolio">
   <meta name="twitter:description" content="Computer Science undergraduate passionate about technology and software development.">
-  <meta name="twitter:image" content="https://isuru-sithum.github.io/assets/images/portfolio-preview.png">
+  <meta name="twitter:image" content="https://isuru-sithum.github.io/portfolio/assets/images/portfolio-preview.png">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -34,8 +37,8 @@
     </nav>
 
     <div class="nav-actions">
-      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">◐</button>
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme" aria-pressed="false">◐</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
     </div>
   </header>
 
@@ -44,7 +47,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Hello, I'm</p>
         <h1>Isuru <span>Sithum</span></h1>
-        <h2>Computer Science Undergraduate</h2>
+        <p class="hero-subtitle">Computer Science Undergraduate</p>
         <p class="hero-text">
           I'm a passionate CSE undergraduate, always eager to learn, build and explore new
           technologies. I enjoy turning ideas into functional solutions and constantly
@@ -58,8 +61,7 @@
 
         <div class="socials">
           <a href="https://github.com/Isuru-Sithum" aria-label="GitHub">◉</a>
-          <a href="https://www.linkedin.com/in/isuru-sithum-0x1321a2c" aria-label="LinkedIn">in</a>
-          <a href="#" aria-label="X">𝕏</a>
+          <a href="https://www.linkedin.com/in/isuru-sithum" aria-label="LinkedIn">in</a>
           <a href="mailto:isuru.sithum.101@gmail.com" aria-label="Email">✉</a>
         </div>
       </div>
@@ -67,7 +69,7 @@
       <div class="hero-visual">
         <div class="photo-frame">
           <img src="assets/images/profile.jpeg" alt="Isuru Sithum" id="profileImage"
-               onerror="this.src='assets/images/profile-placeholder.svg'">
+               onerror="this.onerror=null;this.src='assets/images/profile-placeholder.svg'">
         </div>
         <div class="dream-note">Better<br>Code<br>Bigger<br>Dreams <span>⌁</span></div>
       </div>
@@ -103,7 +105,7 @@
           <p class="section-label">RECENT PROJECTS</p>
           <h2>Featured Projects</h2>
         </div>
-        <a href="#projects" id="viewAllProjects">View All Projects <span>→</span></a>
+        <a href="https://github.com/Isuru-Sithum?tab=repositories" id="viewAllProjects" target="_blank" rel="noopener noreferrer">View All Projects <span>→</span></a>
       </div>
 
       <div class="projects-grid" id="projectsGrid"></div>
@@ -166,12 +168,12 @@
   <footer>
     <p>© <span id="year"></span> Isuru Sithum. All rights reserved.</p>
     <div class="footer-socials">
-      <a href="#">◉</a><a href="#">in</a><a href="#">𝕏</a><a href="mailto:isuru.sithum.101@gmail.com">✉</a>
+      <a href="https://github.com/Isuru-Sithum" aria-label="GitHub">◉</a><a href="https://www.linkedin.com/in/isuru-sithum" aria-label="LinkedIn">in</a><a href="mailto:isuru.sithum.101@gmail.com" aria-label="Email">✉</a>
     </div>
   </footer>
 
   <div class="modal-overlay" id="projectModal">
-    <div class="modal-box">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Close">×</button>
       <div class="modal-image">
         <img id="modalImage" src="" alt="">
