@@ -179,8 +179,13 @@
   <div class="modal-overlay" id="projectModal">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-      <div class="modal-image">
-        <img id="modalImage" src="" alt="">
+      <div class="modal-media" id="modalMedia">
+        <button type="button" class="media-btn media-desktop" id="modalDesktopBtn" aria-label="View desktop screenshot full screen">
+          <img id="modalDesktopImg" src="" alt="">
+        </button>
+        <button type="button" class="media-btn media-mobile" id="modalMobileBtn" aria-label="View mobile screenshot full screen" hidden>
+          <img id="modalMobileImg" src="" alt="">
+        </button>
       </div>
       <div class="modal-content">
         <h3 id="modalTitle"></h3>
@@ -189,6 +194,11 @@
         <div class="modal-links" id="modalLinks"></div>
       </div>
     </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image preview">×</button>
+    <img id="lightboxImage" src="" alt="">
   </div>
 
   <script src="script.js"></script>

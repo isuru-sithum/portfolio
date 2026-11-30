@@ -9,6 +9,10 @@ const skills = [
 
 // Each project can list one or more links, e.g.:
 // links: [{ label: "Live Demo", url: "https://..." }, { label: "Source Code", url: "https://github.com/..." }]
+//
+// Each project can have up to two images:
+//   images.desktop - wide desktop screenshot (also used as the cover on the project card)
+//   images.mobile  - phone screenshot (optional; it is simply hidden if the file doesn't exist yet)
 const projects = [
   {
     title: "Folio — Academic Progress Tracker",
@@ -17,7 +21,10 @@ const projects = [
     interactive checklists and progress trackers. Built with HTML, CSS, JavaScript, 
     and Supabase, Folio features secure authentication, cross-device data 
     synchronization, and backup/restore functionality in a clean, intuitive interface.`,
-    image: "assets/images/projects/academic-tracker.png",
+    images: {
+      desktop: "assets/images/projects/academic-tracker.png",
+      mobile: "assets/images/projects/academic-tracker-mobile.png"
+    },
     fallback: "assets/images/projects/project-placeholder.svg",
     tags: ["JavaScript", "HTML", "CSS"],
     links: [
@@ -33,7 +40,10 @@ const projects = [
     PnL and risk calculations, a pre-trade checklist with rule-adherence tracking, 
     and an analytics dashboard comparing performance when the plan was followed 
     versus broken.`,
-    image: "assets/images/projects/tradelens.png",
+    images: {
+      desktop: "assets/images/projects/tradelens.png",
+      mobile: "assets/images/projects/tradelens-mobile.png"
+    },
     fallback: "assets/images/projects/project-placeholder.svg",
     tags: ["React", "TypeScript", "Tailwind CSS", "Supabase"],
     links: [
@@ -42,6 +52,15 @@ const projects = [
     ]
   }
 ];
+
+// Returns { desktop, mobile } for a project. Also accepts the older single `image` field.
+function getImages(project) {
+  const images = project.images || {};
+  return {
+    desktop: images.desktop || project.image,
+    mobile: images.mobile || null
+  };
+}
 
 function renderSkills() {
   const grid = document.getElementById("skillsGrid");
@@ -66,7 +85,7 @@ function renderProjects() {
     <article class="project-card" data-index="${index}" tabindex="0" role="button" aria-label="View details for ${project.title}">
       <div class="project-image">
         <img
-          src="${project.image}"
+          src="${getImages(project).desktop}"
           alt="${project.title}"
           loading="lazy"
           onerror="this.onerror=null;this.src='${project.fallback}'"
@@ -103,7 +122,11 @@ function renderProjects() {
 
 // ---------------- PROJECT MODAL ----------------
 const projectModal = document.getElementById("projectModal");
-const modalImage = document.getElementById("modalImage");
+const modalMedia = document.getElementById("modalMedia");
+const modalDesktopBtn = document.getElementById("modalDesktopBtn");
+const modalDesktopImg = document.getElementById("modalDesktopImg");
+const modalMobileBtn = document.getElementById("modalMobileBtn");
+const modalMobileImg = document.getElementById("modalMobileImg");
 const modalTitle = document.getElementById("modalTitle");
 const modalDescription = document.getElementById("modalDescription");
 const modalTags = document.getElementById("modalTags");
@@ -115,12 +138,35 @@ let lastFocusedElement = null;
 function openProjectModal(project, trigger) {
   lastFocusedElement = trigger || document.activeElement;
 
-  modalImage.src = project.image;
-  modalImage.alt = project.title;
-  modalImage.onerror = () => {
-    modalImage.onerror = null;
-    modalImage.src = project.fallback;
+  const images = getImages(project);
+
+  // Desktop image (falls back to the placeholder if the file is missing)
+  modalDesktopImg.onerror = () => {
+    modalDesktopImg.onerror = null;
+    modalDesktopImg.src = project.fallback;
   };
+  modalDesktopImg.src = images.desktop;
+  modalDesktopImg.alt = `${project.title} - desktop view`;
+
+  // Mobile image (optional: hidden if the project has none or the file is missing)
+  const hideMobile = () => {
+    modalMobileBtn.hidden = true;
+    modalMedia.classList.remove("has-mobile");
+    modalMobileImg.removeAttribute("src");
+  };
+  if (images.mobile) {
+    modalMobileBtn.hidden = false;
+    modalMedia.classList.add("has-mobile");
+    modalMobileImg.onerror = () => {
+      modalMobileImg.onerror = null;
+      hideMobile();
+    };
+    modalMobileImg.src = images.mobile;
+    modalMobileImg.alt = `${project.title} - mobile view`;
+  } else {
+    modalMobileImg.onerror = null;
+    hideMobile();
+  }
 
   modalTitle.textContent = project.title;
   modalDescription.textContent = project.description;
@@ -150,7 +196,43 @@ modalClose.addEventListener("click", closeProjectModal);
 projectModal.addEventListener("click", e => {
   if (e.target === projectModal) closeProjectModal();
 });
+
+// ---------------- FULL-SCREEN IMAGE VIEWER ----------------
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+const lightboxClose = document.getElementById("lightboxClose");
+let lightboxTrigger = null;
+
+function openLightbox(sourceImg, trigger) {
+  lightboxTrigger = trigger;
+  lightboxImage.src = sourceImg.src;
+  lightboxImage.alt = sourceImg.alt;
+  lightbox.classList.add("open");
+  lightboxClose.focus();
+}
+
+function closeLightbox() {
+  lightbox.classList.remove("open");
+  lightboxImage.removeAttribute("src");
+
+  if (lightboxTrigger) {
+    lightboxTrigger.focus();
+    lightboxTrigger = null;
+  }
+}
+
+modalDesktopBtn.addEventListener("click", () => openLightbox(modalDesktopImg, modalDesktopBtn));
+modalMobileBtn.addEventListener("click", () => openLightbox(modalMobileImg, modalMobileBtn));
+lightbox.addEventListener("click", closeLightbox); // click anywhere (image, backdrop or X) to close
+
 document.addEventListener("keydown", e => {
+  // While the viewer is open it gets the keyboard: Esc closes only the viewer, Tab stays on its close button
+  if (lightbox.classList.contains("open")) {
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "Tab") { e.preventDefault(); lightboxClose.focus(); }
+    return;
+  }
+
   if (!projectModal.classList.contains("open")) return;
 
   if (e.key === "Escape") {
@@ -158,9 +240,9 @@ document.addEventListener("keydown", e => {
     return;
   }
 
-  // Keep Tab focus inside the open modal
+  // Keep Tab focus inside the open modal (skipping anything hidden, like a missing mobile image)
   if (e.key === "Tab") {
-    const focusable = projectModal.querySelectorAll("a[href], button");
+    const focusable = [...projectModal.querySelectorAll("a[href], button")].filter(el => el.offsetParent !== null);
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
 
